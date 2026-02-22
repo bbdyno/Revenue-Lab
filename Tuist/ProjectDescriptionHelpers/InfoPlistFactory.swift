@@ -39,6 +39,9 @@ public enum InfoPlistFactory {
             "RL_BUILD_TAG": .string(AppConstants.buildTag),
             "NSMainStoryboardFile": .string(""),
             "NSMainNibFile": .string(""),
+            "NSQuitAlwaysKeepsWindows": .boolean(false),
+            "LSUIElement": .boolean(false),
+            "LSBackgroundOnly": .boolean(false),
             "LSApplicationCategoryType": .string("public.app-category.finance")
         ])
     }

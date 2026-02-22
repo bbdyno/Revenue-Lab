@@ -19,6 +19,7 @@ final class MainWindowController: NSWindowController {
 
         window.title = RevenueLabMacStrings.appName
         window.center()
+        window.isReleasedWhenClosed = false
         window.contentViewController = splitViewController
 
         super.init(window: window)
