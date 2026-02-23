@@ -1,10 +1,3 @@
-//
-//  SidebarViewController.swift
-//  RevenueLab
-//
-//  Created by bbdyno on 2/22/26.
-//
-
 import AppKit
 import SnapKit
 import RevenueLabCore
@@ -12,12 +5,15 @@ import RevenueLabCore
 final class SidebarViewController: NSViewController {
     weak var delegate: SidebarSelectionDelegate?
 
-    private let titleLabel = NSTextField(labelWithString: "")
+    private let appIconView = NSImageView()
+    private let appNameLabel = NSTextField(labelWithString: "")
+    private let sectionLabel = NSTextField(labelWithString: "")
     private let tableView = NSTableView()
     private let scrollView = NSScrollView()
-    private let addButton = NSButton(title: "", target: nil, action: nil)
-    private let editButton = NSButton(title: "", target: nil, action: nil)
-    private let deleteButton = NSButton(title: "", target: nil, action: nil)
+
+    private let addButton = NSButton()
+    private let editButton = NSButton()
+    private let deleteButton = NSButton()
 
     private let scenarioStore = ScenarioStore()
     private var scenarios: [Scenario] = []
@@ -32,58 +28,114 @@ final class SidebarViewController: NSViewController {
         loadScenarios()
     }
 
+    // MARK: - UI Setup
+
     private func configureUI() {
-        titleLabel.font = NSFont.preferredFont(forTextStyle: .headline)
-        titleLabel.stringValue = RevenueLabMacStrings.scenariosTitle
+        view.wantsLayer = true
 
-        addButton.title = RevenueLabMacStrings.scenarioAdd
-        addButton.target = self
-        addButton.action = #selector(didTapAdd)
+        // App icon + name header
+        let iconConfig = NSImage.SymbolConfiguration(pointSize: 20, weight: .semibold)
+        appIconView.image = NSImage(systemSymbolName: "chart.line.uptrend.xyaxis", accessibilityDescription: nil)?
+            .withSymbolConfiguration(iconConfig)
+        appIconView.contentTintColor = RLColor.accent
 
-        editButton.title = RevenueLabMacStrings.scenarioEdit
-        editButton.target = self
-        editButton.action = #selector(didTapEdit)
+        let iconBg = NSView()
+        iconBg.wantsLayer = true
+        iconBg.layer?.backgroundColor = RLColor.accent.withAlphaComponent(0.12).cgColor
+        iconBg.layer?.cornerRadius = 10
+        iconBg.addSubview(appIconView)
+        appIconView.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+            make.size.equalTo(20)
+        }
 
-        deleteButton.title = RevenueLabMacStrings.scenarioDelete
-        deleteButton.target = self
-        deleteButton.action = #selector(didTapDelete)
+        appNameLabel.stringValue = RevenueLabMacStrings.appName
+        appNameLabel.font = RLTypography.title2()
+        appNameLabel.textColor = RLColor.textPrimary
+
+        let headerRow = NSStackView(views: [iconBg, appNameLabel])
+        headerRow.orientation = .horizontal
+        headerRow.spacing = RLSpacing.sm
+        headerRow.alignment = .centerY
+
+        iconBg.snp.makeConstraints { make in
+            make.size.equalTo(36)
+        }
+
+        // Section label
+        sectionLabel.stringValue = "MENU"
+        sectionLabel.font = RLTypography.caption(weight: .semibold)
+        sectionLabel.textColor = RLColor.textTertiary
+
+        // Styled buttons
+        configureButton(addButton, title: RevenueLabMacStrings.scenarioAdd, icon: "plus", action: #selector(didTapAdd))
+        configureButton(editButton, title: RevenueLabMacStrings.scenarioEdit, icon: "pencil", action: #selector(didTapEdit))
+        configureButton(deleteButton, title: RevenueLabMacStrings.scenarioDelete, icon: "trash", action: #selector(didTapDelete))
+        deleteButton.contentTintColor = RLColor.destructive
 
         let buttonRow = NSStackView(views: [addButton, editButton, deleteButton])
         buttonRow.orientation = .horizontal
-        buttonRow.spacing = 8
-        buttonRow.alignment = .centerY
+        buttonRow.spacing = RLSpacing.xs
 
+        // Table view
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("ScenarioColumn"))
         column.title = RevenueLabMacStrings.scenariosTitle
         tableView.addTableColumn(column)
         tableView.headerView = nil
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.usesAlternatingRowBackgroundColors = true
+        tableView.rowHeight = 52
+        tableView.backgroundColor = .clear
+        tableView.selectionHighlightStyle = .regular
+        tableView.intercellSpacing = NSSize(width: 0, height: 4)
 
         scrollView.borderType = .noBorder
         scrollView.hasVerticalScroller = true
+        scrollView.drawsBackground = false
         scrollView.documentView = tableView
 
-        view.addSubview(titleLabel)
-        view.addSubview(buttonRow)
+        // Layout
+        view.addSubview(headerRow)
+        view.addSubview(sectionLabel)
         view.addSubview(scrollView)
+        view.addSubview(buttonRow)
 
-        titleLabel.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(18)
-            make.leading.trailing.equalToSuperview().inset(14)
+        headerRow.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(RLSpacing.lg)
+            make.leading.trailing.equalToSuperview().inset(RLSpacing.lg)
         }
 
-        buttonRow.snp.makeConstraints { make in
-            make.top.equalTo(titleLabel.snp.bottom).offset(10)
-            make.leading.trailing.equalToSuperview().inset(10)
+        sectionLabel.snp.makeConstraints { make in
+            make.top.equalTo(headerRow.snp.bottom).offset(RLSpacing.xl)
+            make.leading.trailing.equalToSuperview().inset(RLSpacing.lg)
         }
 
         scrollView.snp.makeConstraints { make in
-            make.top.equalTo(buttonRow.snp.bottom).offset(10)
-            make.leading.trailing.bottom.equalToSuperview().inset(10)
+            make.top.equalTo(sectionLabel.snp.bottom).offset(RLSpacing.sm)
+            make.leading.trailing.equalToSuperview().inset(RLSpacing.sm)
+            make.bottom.equalTo(buttonRow.snp.top).offset(-RLSpacing.sm)
+        }
+
+        buttonRow.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(RLSpacing.lg)
+            make.bottom.equalToSuperview().offset(-RLSpacing.lg)
         }
     }
+
+    private func configureButton(_ button: NSButton, title: String, icon: String, action: Selector) {
+        button.image = NSImage(systemSymbolName: icon, accessibilityDescription: title)
+        button.imagePosition = .imageOnly
+        button.bezelStyle = .recessed
+        button.isBordered = false
+        button.toolTip = title
+        button.target = self
+        button.action = action
+        button.snp.makeConstraints { make in
+            make.size.equalTo(28)
+        }
+    }
+
+    // MARK: - Data
 
     private func loadScenarios() {
         scenarios = scenarioStore.loadScenarios()
@@ -99,18 +151,24 @@ final class SidebarViewController: NSViewController {
 
     @objc
     private func didTapAdd() {
-        guard let created = presentScenarioEditor(existing: nil) else { return }
-        scenarios.append(created)
-        persistScenarios(selecting: scenarios.count - 1)
+        let editor = ScenarioEditorViewController(mode: .create) { [weak self] scenario in
+            guard let self else { return }
+            self.scenarios.append(scenario)
+            self.persistScenarios(selecting: self.scenarios.count - 1)
+        }
+        presentAsSheet(editor)
     }
 
     @objc
     private func didTapEdit() {
         guard let index = selectedIndex else { return }
         let current = scenarios[index]
-        guard let edited = presentScenarioEditor(existing: current) else { return }
-        scenarios[index] = edited
-        persistScenarios(selecting: index)
+        let editor = ScenarioEditorViewController(mode: .edit(current)) { [weak self] scenario in
+            guard let self else { return }
+            self.scenarios[index] = scenario
+            self.persistScenarios(selecting: index)
+        }
+        presentAsSheet(editor)
     }
 
     @objc
@@ -171,85 +229,8 @@ final class SidebarViewController: NSViewController {
         alert.informativeText = RevenueLabMacStrings.scenarioDeleteConfirmMessage
         alert.addButton(withTitle: RevenueLabMacStrings.scenarioDeleteConfirmAction)
         alert.addButton(withTitle: RevenueLabMacStrings.scenarioCancel)
+        alert.alertStyle = .warning
         return alert.runModal() == .alertFirstButtonReturn
-    }
-
-    private func presentScenarioEditor(existing: Scenario?) -> Scenario? {
-        let base = existing ?? Scenario.sample
-
-        let nameField = NSTextField(string: base.name)
-        let trafficField = NSTextField(string: decimalString(base.monthlyTraffic))
-        let conversionField = NSTextField(string: decimalString(base.conversionRate * 100))
-        let priceField = NSTextField(string: decimalString(base.pricePerSubscription))
-        let retentionField = NSTextField(string: decimalString(base.monthlyRetentionRate * 100))
-        let cacField = NSTextField(string: decimalString(base.customerAcquisitionCost))
-
-        let accessory = NSStackView()
-        accessory.orientation = .vertical
-        accessory.spacing = 8
-        accessory.alignment = .leading
-
-        let fields: [(String, NSTextField)] = [
-            (RevenueLabMacStrings.scenarioInputName, nameField),
-            (RevenueLabMacStrings.scenarioInputTraffic, trafficField),
-            (RevenueLabMacStrings.scenarioInputConversionRate, conversionField),
-            (RevenueLabMacStrings.scenarioInputPrice, priceField),
-            (RevenueLabMacStrings.scenarioInputRetentionRate, retentionField),
-            (RevenueLabMacStrings.scenarioInputCAC, cacField)
-        ]
-
-        for (title, field) in fields {
-            field.controlSize = .small
-            field.frame.size.width = 220
-
-            let rowLabel = NSTextField(labelWithString: title)
-            let row = NSStackView(views: [rowLabel, field])
-            row.orientation = .vertical
-            row.spacing = 4
-            row.alignment = .leading
-            accessory.addArrangedSubview(row)
-        }
-
-        let alert = NSAlert()
-        alert.messageText = existing == nil ? RevenueLabMacStrings.scenarioAdd : RevenueLabMacStrings.scenarioEdit
-        alert.accessoryView = accessory
-        alert.addButton(withTitle: RevenueLabMacStrings.scenarioSave)
-        alert.addButton(withTitle: RevenueLabMacStrings.scenarioCancel)
-
-        guard alert.runModal() == .alertFirstButtonReturn else {
-            return nil
-        }
-
-        let name = nameField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard name.isEmpty == false,
-              let traffic = Double(trafficField.stringValue),
-              let conversion = Double(conversionField.stringValue),
-              let price = Double(priceField.stringValue),
-              let retention = Double(retentionField.stringValue),
-              let cac = Double(cacField.stringValue),
-              traffic >= 0,
-              price >= 0,
-              cac >= 0,
-              (0...100).contains(conversion),
-              (0...100).contains(retention) else {
-            showAlert(message: RevenueLabMacStrings.scenarioInvalidInput)
-            return nil
-        }
-
-        return Scenario(
-            id: existing?.id ?? UUID(),
-            name: name,
-            monthlyTraffic: traffic,
-            conversionRate: conversion / 100.0,
-            pricePerSubscription: price,
-            monthlyRetentionRate: retention / 100.0,
-            customerAcquisitionCost: cac
-        )
-    }
-
-    private func decimalString(_ value: Double) -> String {
-        String(format: "%.2f", value)
     }
 
     private func showAlert(message: String) {
@@ -261,11 +242,15 @@ final class SidebarViewController: NSViewController {
     }
 }
 
+// MARK: - NSTableViewDataSource
+
 extension SidebarViewController: NSTableViewDataSource {
     func numberOfRows(in tableView: NSTableView) -> Int {
         scenarios.count
     }
 }
+
+// MARK: - NSTableViewDelegate
 
 extension SidebarViewController: NSTableViewDelegate {
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
@@ -275,12 +260,33 @@ extension SidebarViewController: NSTableViewDelegate {
             let created = NSTableCellView()
             created.identifier = identifier
 
+            let iconView = NSView()
+            iconView.wantsLayer = true
+            iconView.layer?.backgroundColor = RLColor.accent.withAlphaComponent(0.1).cgColor
+            iconView.layer?.cornerRadius = 8
+
+            let iconImage = NSImageView()
+            let iconConfig = NSImage.SymbolConfiguration(pointSize: 12, weight: .medium)
+            iconImage.image = NSImage(systemSymbolName: "chart.line.uptrend.xyaxis", accessibilityDescription: nil)?
+                .withSymbolConfiguration(iconConfig)
+            iconImage.contentTintColor = RLColor.accent
+            iconView.addSubview(iconImage)
+            iconImage.snp.makeConstraints { m in m.center.equalToSuperview() }
+            iconView.snp.makeConstraints { m in m.size.equalTo(28) }
+
             let textField = NSTextField(labelWithString: "")
+            textField.font = RLTypography.body(weight: .medium)
+            textField.textColor = RLColor.textPrimary
             textField.lineBreakMode = .byTruncatingTail
             created.textField = textField
-            created.addSubview(textField)
-            textField.snp.makeConstraints { make in
-                make.leading.trailing.equalToSuperview().inset(8)
+
+            let row = NSStackView(views: [iconView, textField])
+            row.orientation = .horizontal
+            row.spacing = RLSpacing.sm
+            row.alignment = .centerY
+            created.addSubview(row)
+            row.snp.makeConstraints { make in
+                make.leading.trailing.equalToSuperview().inset(RLSpacing.sm)
                 make.centerY.equalToSuperview()
             }
 

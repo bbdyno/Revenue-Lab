@@ -74,3 +74,56 @@
 "reportsProjectionTitle" = "12-Month Revenue Projection";
 "reportsSelectedScenario" = "Report Scenario";
 "reportsYearOneTotal" = "Year 1 Total";
+
+/* Onboarding */
+"onboardingSkip" = "Skip";
+"onboardingContinue" = "Continue";
+"onboardingGetStarted" = "Get Started";
+"onboardingPage1Title" = "Create Scenarios";
+"onboardingPage1Subtitle" = "Model different revenue strategies — subscriptions, one-time purchases, ads, and more.";
+"onboardingPage2Title" = "Simulate Growth";
+"onboardingPage2Subtitle" = "Run projections to see how your revenue scales over 6, 12, or 24 months.";
+"onboardingPage3Title" = "Compare & Decide";
+"onboardingPage3Subtitle" = "Compare scenarios side-by-side and export reports to make data-driven decisions.";
+
+/* Hero guidance cards */
+"heroScenariosTitle" = "Your Scenarios";
+"heroScenariosSubtitle" = "Create and manage revenue models to simulate different business strategies.";
+"heroScenariosCTA" = "Create Scenario";
+"heroSimulatorTitle" = "Revenue Simulator";
+"heroSimulatorSubtitle" = "Run simulations to project monthly and yearly revenue for your scenario.";
+"heroSimulatorCTA" = "Run Simulation";
+"heroCompareTitle" = "Compare Scenarios";
+"heroCompareSubtitle" = "See how different strategies perform side-by-side with key metrics.";
+"heroCompareCTA" = "Compare Now";
+"heroReportsTitle" = "Revenue Reports";
+"heroReportsSubtitle" = "View projections, charts, and export CSV reports for your scenarios.";
+"heroReportsCTA" = "View Report";
+"heroSettingsTitle" = "Settings & Pro";
+"heroSettingsSubtitle" = "Manage your subscription and app preferences.";
+"heroSettingsCTA" = "Upgrade to Pro";
+
+/* Empty states */
+"emptyScenariosTitle" = "No Scenarios Yet";
+"emptyScenariosHint1" = "Create scenarios for different pricing models";
+"emptyScenariosHint2" = "Adjust traffic, conversion, and retention assumptions";
+"emptyScenariosHint3" = "Compare strategies to find the best fit";
+"emptyScenariosCTA" = "Create Scenario";
+"emptyScenariosSecondary" = "Import sample scenario";
+"emptySimulatorTitle" = "Select a Scenario";
+"emptySimulatorHint1" = "Choose a scenario from the Scenarios tab";
+"emptySimulatorHint2" = "Run a simulation to see revenue projections";
+"emptyCompareTitle" = "Nothing to Compare";
+"emptyCompareHint1" = "Create at least 2 scenarios first";
+"emptyCompareHint2" = "Compare revenue, profit, and growth metrics";
+"emptyReportsTitle" = "No Reports Yet";
+"emptyReportsHint1" = "Run a simulation to generate report data";
+"emptyReportsHint2" = "Export projections as CSV for analysis";
+
+/* Tip banners */
+"tipScenarios" = "Pro Tip: Scenarios let you compare different pricing models (Subscription vs. One-time) to find your best strategy.";
+"tipSimulator" = "Tip: Tap 'Run Simulation' to calculate MRR, ARR, and CAC/LTV for the selected scenario.";
+"tipReports" = "Tip: Toggle comparison mode to overlay two scenarios on the chart.";
+
+/* Example preview */
+"examplePreviewTitle" = "Example";

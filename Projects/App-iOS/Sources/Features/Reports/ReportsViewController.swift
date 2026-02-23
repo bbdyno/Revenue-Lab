@@ -1,10 +1,3 @@
-//
-//  ReportsViewController.swift
-//  RevenueLab
-//
-//  Created by bbdyno on 2/22/26.
-//
-
 import UIKit
 import SnapKit
 import DGCharts
@@ -31,13 +24,33 @@ final class ReportsViewController: UIViewController {
         let comparedRevenue: Double?
     }
 
+    private let scrollView = UIScrollView()
+    private let contentStack = UIStackView()
+
+    private lazy var heroCard = TFHeroGuidanceCard(
+        icon: "doc.text",
+        title: RevenueLabStrings.heroReportsTitle,
+        subtitle: RevenueLabStrings.heroReportsSubtitle,
+        ctaTitle: RevenueLabStrings.heroReportsCTA
+    )
+
+    private lazy var tipBanner = TFDismissibleTipBanner(
+        icon: "lightbulb.fill",
+        text: RevenueLabStrings.tipReports,
+        dismissKey: "RevenueLab.TipDismissed.Reports"
+    )
+
+    private let summaryCard = TFCardView()
     private let summaryLabel = UILabel()
-    private let chartView = LineChartView()
-    private let runButton = UIButton(type: .system)
-    private let exportButton = UIButton(type: .system)
-    private let compareSwitch = UISwitch()
-    private let compareLabel = UILabel()
     private let periodControl = UISegmentedControl(items: [])
+    private let compareRow = UIStackView()
+    private let compareLabel = UILabel()
+    private let compareSwitch = UISwitch()
+    private let chartCard = TFCardView()
+    private let chartView = LineChartView()
+    private let actionRow = UIStackView()
+    private let runButton = TFPrimaryButton(title: "")
+    private let exportButton = TFSecondaryButton(title: "")
 
     private var lastReportRows: [ReportRow] = []
     private var lastComparedScenarioName: String?
@@ -45,6 +58,8 @@ final class ReportsViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = RevenueLabStrings.tabReports
+        view.backgroundColor = TFColor.background
+        navigationController?.navigationBar.prefersLargeTitles = true
 
         configureUI()
         bindNotifications()
@@ -61,75 +76,96 @@ final class ReportsViewController: UIViewController {
     }
 
     private func configureUI() {
-        view.backgroundColor = .systemBackground
+        view.addSubview(scrollView)
+        scrollView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
 
+        contentStack.axis = .vertical
+        contentStack.spacing = TFSpacing.lg
+        scrollView.addSubview(contentStack)
+        contentStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(UIEdgeInsets(
+                top: TFSpacing.lg,
+                left: TFSpacing.screenMargin,
+                bottom: TFSpacing.xxl,
+                right: TFSpacing.screenMargin
+            ))
+            make.width.equalToSuperview().offset(-TFSpacing.screenMargin * 2)
+        }
+
+        // Hero
+        heroCard.onCTATapped = { [weak self] in self?.didTapRun() }
+        contentStack.addArrangedSubview(heroCard)
+
+        // Tip
+        if !tipBanner.isDismissed {
+            contentStack.addArrangedSubview(tipBanner)
+        }
+
+        // Summary card
         summaryLabel.numberOfLines = 0
-        summaryLabel.font = .preferredFont(forTextStyle: .body)
+        summaryLabel.font = TFTypography.callout()
+        summaryLabel.textColor = TFColor.textPrimary
+        summaryCard.contentView.addSubview(summaryLabel)
+        summaryLabel.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        contentStack.addArrangedSubview(summaryCard)
 
-        compareLabel.font = .preferredFont(forTextStyle: .subheadline)
-        compareLabel.text = RevenueLabStrings.reportsCompareToggle
-
-        runButton.setTitle(RevenueLabStrings.runSimulation, for: .normal)
-        runButton.addTarget(self, action: #selector(didTapRun), for: .touchUpInside)
-
-        exportButton.setTitle(RevenueLabStrings.reportsExportCsv, for: .normal)
-        exportButton.addTarget(self, action: #selector(didTapExport), for: .touchUpInside)
-
+        // Period control
         periodControl.insertSegment(withTitle: RevenueLabStrings.reportsPeriod6, at: 0, animated: false)
         periodControl.insertSegment(withTitle: RevenueLabStrings.reportsPeriod12, at: 1, animated: false)
         periodControl.insertSegment(withTitle: RevenueLabStrings.reportsPeriod24, at: 2, animated: false)
         periodControl.selectedSegmentIndex = ProjectionPeriod.twelveMonths.rawValue
         periodControl.addTarget(self, action: #selector(didChangePeriod), for: .valueChanged)
+        contentStack.addArrangedSubview(periodControl)
 
+        // Compare toggle
+        compareLabel.font = TFTypography.callout()
+        compareLabel.text = RevenueLabStrings.reportsCompareToggle
+        compareLabel.textColor = TFColor.textPrimary
         compareSwitch.isOn = true
+        compareSwitch.onTintColor = TFColor.accent
         compareSwitch.addTarget(self, action: #selector(didChangeCompareMode), for: .valueChanged)
+        compareRow.addArrangedSubview(compareLabel)
+        compareRow.addArrangedSubview(UIView())
+        compareRow.addArrangedSubview(compareSwitch)
+        compareRow.axis = .horizontal
+        compareRow.alignment = .center
+        compareRow.spacing = TFSpacing.sm
+        contentStack.addArrangedSubview(compareRow)
 
+        // Chart card
         chartView.legend.enabled = true
         chartView.rightAxis.enabled = false
         chartView.xAxis.labelPosition = .bottom
         chartView.xAxis.granularity = 1
         chartView.leftAxis.axisMinimum = 0
+        chartView.legend.textColor = TFColor.textSecondary
+        chartView.xAxis.labelTextColor = TFColor.textSecondary
+        chartView.leftAxis.labelTextColor = TFColor.textSecondary
 
-        let compareRow = UIStackView(arrangedSubviews: [compareLabel, UIView(), compareSwitch])
-        compareRow.axis = .horizontal
-        compareRow.alignment = .center
-        compareRow.spacing = 8
-
-        let actionRow = UIStackView(arrangedSubviews: [runButton, exportButton])
-        actionRow.axis = .horizontal
-        actionRow.alignment = .center
-        actionRow.spacing = 12
-
-        view.addSubview(summaryLabel)
-        view.addSubview(periodControl)
-        view.addSubview(compareRow)
-        view.addSubview(actionRow)
-        view.addSubview(chartView)
-
-        summaryLabel.snp.makeConstraints { make in
-            make.top.equalTo(view.safeAreaLayoutGuide).offset(16)
-            make.leading.trailing.equalTo(view.safeAreaLayoutGuide).inset(20)
-        }
-
-        periodControl.snp.makeConstraints { make in
-            make.top.equalTo(summaryLabel.snp.bottom).offset(12)
-            make.leading.trailing.equalTo(summaryLabel)
-        }
-
-        compareRow.snp.makeConstraints { make in
-            make.top.equalTo(periodControl.snp.bottom).offset(12)
-            make.leading.trailing.equalTo(summaryLabel)
-        }
-
-        actionRow.snp.makeConstraints { make in
-            make.top.equalTo(compareRow.snp.bottom).offset(12)
-            make.leading.equalTo(summaryLabel)
-        }
-
+        chartCard.contentView.addSubview(chartView)
         chartView.snp.makeConstraints { make in
-            make.top.equalTo(actionRow.snp.bottom).offset(12)
-            make.leading.trailing.bottom.equalTo(view.safeAreaLayoutGuide).inset(16)
+            make.edges.equalToSuperview()
+            make.height.equalTo(240)
         }
+        contentStack.addArrangedSubview(chartCard)
+
+        // Action buttons
+        runButton.updateTitle(RevenueLabStrings.runSimulation)
+        runButton.addTarget(self, action: #selector(didTapRun), for: .touchUpInside)
+
+        exportButton.updateTitle(RevenueLabStrings.reportsExportCsv)
+        exportButton.addTarget(self, action: #selector(didTapExport), for: .touchUpInside)
+
+        actionRow.axis = .horizontal
+        actionRow.spacing = TFSpacing.md
+        actionRow.distribution = .fillEqually
+        actionRow.addArrangedSubview(runButton)
+        actionRow.addArrangedSubview(exportButton)
+        contentStack.addArrangedSubview(actionRow)
     }
 
     private func bindNotifications() {
@@ -141,30 +177,11 @@ final class ReportsViewController: UIViewController {
         )
     }
 
-    @objc
-    private func didTapRun() {
-        renderReport()
-    }
-
-    @objc
-    private func didTapExport() {
-        exportCSV()
-    }
-
-    @objc
-    private func didChangePeriod() {
-        renderReport()
-    }
-
-    @objc
-    private func didChangeCompareMode() {
-        renderReport()
-    }
-
-    @objc
-    private func handleScenarioChange() {
-        renderReport()
-    }
+    @objc private func didTapRun() { renderReport() }
+    @objc private func didTapExport() { exportCSV() }
+    @objc private func didChangePeriod() { renderReport() }
+    @objc private func didChangeCompareMode() { renderReport() }
+    @objc private func handleScenarioChange() { renderReport() }
 
     private func renderReport() {
         let selectedScenario = ScenarioSelectionStore.shared.selectedScenario ?? Scenario.sample
@@ -214,13 +231,13 @@ final class ReportsViewController: UIViewController {
         let selectedDataSet = LineChartDataSet(entries: selectedEntries, label: RevenueLabStrings.reportsSelectedScenario)
         selectedDataSet.mode = .cubicBezier
         selectedDataSet.lineWidth = 2.2
-        selectedDataSet.setColor(.systemBlue)
+        selectedDataSet.setColor(TFColor.accent)
         selectedDataSet.circleRadius = 2.5
-        selectedDataSet.setCircleColor(.systemBlue)
+        selectedDataSet.setCircleColor(TFColor.accent)
         selectedDataSet.drawValuesEnabled = false
-        selectedDataSet.fillAlpha = 0.2
+        selectedDataSet.fillAlpha = 0.12
         selectedDataSet.drawFilledEnabled = true
-        selectedDataSet.fillColor = .systemBlue
+        selectedDataSet.fillColor = TFColor.accent
 
         var dataSets: [LineChartDataSet] = [selectedDataSet]
 
@@ -232,8 +249,8 @@ final class ReportsViewController: UIViewController {
             let comparedDataSet = LineChartDataSet(entries: comparedEntries, label: RevenueLabStrings.reportsComparedScenario)
             comparedDataSet.mode = .linear
             comparedDataSet.lineWidth = 2.0
-            comparedDataSet.setColor(.systemOrange)
-            comparedDataSet.setCircleColor(.systemOrange)
+            comparedDataSet.setColor(TFColor.lavender)
+            comparedDataSet.setCircleColor(TFColor.lavender)
             comparedDataSet.circleRadius = 2.5
             comparedDataSet.drawValuesEnabled = false
             comparedDataSet.lineDashLengths = [6, 4]

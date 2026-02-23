@@ -1,10 +1,3 @@
-//
-//  SettingsViewController.swift
-//  RevenueLab
-//
-//  Created by bbdyno on 2/22/26.
-//
-
 import UIKit
 import SnapKit
 
@@ -21,6 +14,16 @@ final class SettingsViewController: UIViewController {
         case restore
     }
 
+    private let scrollView = UIScrollView()
+    private let contentStack = UIStackView()
+
+    private lazy var heroCard = TFHeroGuidanceCard(
+        icon: "gearshape",
+        title: RevenueLabStrings.heroSettingsTitle,
+        subtitle: RevenueLabStrings.heroSettingsSubtitle,
+        ctaTitle: RevenueLabStrings.heroSettingsCTA
+    )
+
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
     private let purchaseManager: PurchaseManaging
     private var availableProducts: [StoreProduct] = []
@@ -36,13 +39,13 @@ final class SettingsViewController: UIViewController {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        nil
-    }
+    required init?(coder: NSCoder) { nil }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         title = RevenueLabStrings.settingsTitle
+        view.backgroundColor = TFColor.background
+        navigationController?.navigationBar.prefersLargeTitles = true
 
         configureUI()
         bindPurchaseState()
@@ -53,14 +56,56 @@ final class SettingsViewController: UIViewController {
     }
 
     private func configureUI() {
-        view.backgroundColor = .systemBackground
+        view.addSubview(scrollView)
+        scrollView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
 
+        contentStack.axis = .vertical
+        contentStack.spacing = TFSpacing.lg
+        scrollView.addSubview(contentStack)
+        contentStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(UIEdgeInsets(
+                top: TFSpacing.lg,
+                left: 0,
+                bottom: TFSpacing.xxl,
+                right: 0
+            ))
+            make.width.equalToSuperview()
+        }
+
+        // Hero (with margins)
+        let heroWrapper = UIView()
+        heroWrapper.addSubview(heroCard)
+        heroCard.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(UIEdgeInsets(
+                top: 0,
+                left: TFSpacing.screenMargin,
+                bottom: 0,
+                right: TFSpacing.screenMargin
+            ))
+        }
+        heroCard.onCTATapped = { [weak self] in self?.presentProductsActionSheet() }
+        contentStack.addArrangedSubview(heroWrapper)
+
+        // Table
         tableView.dataSource = self
         tableView.delegate = self
+        tableView.isScrollEnabled = false
+        tableView.backgroundColor = .clear
 
-        view.addSubview(tableView)
+        contentStack.addArrangedSubview(tableView)
         tableView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+            make.height.equalTo(300)
+        }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        tableView.layoutIfNeeded()
+        let height = tableView.contentSize.height
+        tableView.snp.updateConstraints { make in
+            make.height.equalTo(height)
         }
     }
 

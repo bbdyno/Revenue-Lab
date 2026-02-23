@@ -74,3 +74,56 @@
 "reportsProjectionTitle" = "12개월 매출 추정";
 "reportsSelectedScenario" = "리포트 기준";
 "reportsYearOneTotal" = "1년 누적 매출";
+
+/* Onboarding */
+"onboardingSkip" = "건너뛰기";
+"onboardingContinue" = "계속";
+"onboardingGetStarted" = "시작하기";
+"onboardingPage1Title" = "시나리오 만들기";
+"onboardingPage1Subtitle" = "구독, 일회성 구매, 광고 등 다양한 수익 전략을 모델링하세요.";
+"onboardingPage2Title" = "성장 시뮬레이션";
+"onboardingPage2Subtitle" = "6, 12, 24개월간 매출이 어떻게 성장하는지 예측해 보세요.";
+"onboardingPage3Title" = "비교 & 결정";
+"onboardingPage3Subtitle" = "시나리오를 나란히 비교하고 리포트를 내보내 데이터 기반 의사결정을 하세요.";
+
+/* Hero guidance cards */
+"heroScenariosTitle" = "내 시나리오";
+"heroScenariosSubtitle" = "다양한 비즈니스 전략을 시뮬레이션할 수익 모델을 만들고 관리하세요.";
+"heroScenariosCTA" = "시나리오 만들기";
+"heroSimulatorTitle" = "매출 시뮬레이터";
+"heroSimulatorSubtitle" = "시나리오의 월별·연별 매출을 시뮬레이션합니다.";
+"heroSimulatorCTA" = "시뮬레이션 실행";
+"heroCompareTitle" = "시나리오 비교";
+"heroCompareSubtitle" = "주요 지표를 기준으로 여러 전략의 성과를 비교합니다.";
+"heroCompareCTA" = "지금 비교";
+"heroReportsTitle" = "매출 리포트";
+"heroReportsSubtitle" = "예측 차트를 보고 CSV 리포트를 내보내세요.";
+"heroReportsCTA" = "리포트 보기";
+"heroSettingsTitle" = "설정 & Pro";
+"heroSettingsSubtitle" = "구독과 앱 설정을 관리하세요.";
+"heroSettingsCTA" = "Pro 업그레이드";
+
+/* Empty states */
+"emptyScenariosTitle" = "시나리오가 없습니다";
+"emptyScenariosHint1" = "다양한 가격 모델의 시나리오를 만들어 보세요";
+"emptyScenariosHint2" = "트래픽, 전환율, 리텐션 가정을 조정할 수 있어요";
+"emptyScenariosHint3" = "전략을 비교해 최적의 방법을 찾으세요";
+"emptyScenariosCTA" = "시나리오 만들기";
+"emptyScenariosSecondary" = "샘플 시나리오 가져오기";
+"emptySimulatorTitle" = "시나리오를 선택하세요";
+"emptySimulatorHint1" = "시나리오 탭에서 시나리오를 선택하세요";
+"emptySimulatorHint2" = "시뮬레이션을 실행해 매출 예측을 확인하세요";
+"emptyCompareTitle" = "비교할 항목이 없습니다";
+"emptyCompareHint1" = "먼저 시나리오를 2개 이상 만드세요";
+"emptyCompareHint2" = "매출, 수익, 성장 지표를 비교할 수 있어요";
+"emptyReportsTitle" = "리포트가 없습니다";
+"emptyReportsHint1" = "시뮬레이션을 실행해 리포트 데이터를 생성하세요";
+"emptyReportsHint2" = "예측 결과를 CSV로 내보내 분석하세요";
+
+/* Tip banners */
+"tipScenarios" = "Pro Tip: 시나리오로 다양한 가격 모델(구독 vs 일회성)을 비교해 최적의 전략을 찾으세요.";
+"tipSimulator" = "Tip: '시뮬레이션 실행'을 눌러 선택한 시나리오의 MRR, ARR, CAC/LTV를 계산하세요.";
+"tipReports" = "Tip: 비교 모드를 활성화하면 차트에 두 시나리오를 겹쳐 볼 수 있어요.";
+
+/* Example preview */
+"examplePreviewTitle" = "예시";

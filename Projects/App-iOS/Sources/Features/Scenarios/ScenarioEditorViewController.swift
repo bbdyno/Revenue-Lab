@@ -44,7 +44,7 @@ final class ScenarioEditorViewController: UIViewController {
     }
 
     private func configureUI() {
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = TFColor.background
         title = modeTitle
 
         navigationItem.leftBarButtonItem = UIBarButtonItem(
@@ -62,12 +62,12 @@ final class ScenarioEditorViewController: UIViewController {
         )
 
         stackView.axis = .vertical
-        stackView.spacing = 12
+        stackView.spacing = TFSpacing.md
 
         view.addSubview(stackView)
         stackView.snp.makeConstraints { make in
-            make.top.equalTo(view.safeAreaLayoutGuide).offset(20)
-            make.leading.trailing.equalTo(view.safeAreaLayoutGuide).inset(20)
+            make.top.equalTo(view.safeAreaLayoutGuide).offset(TFSpacing.lg)
+            make.leading.trailing.equalTo(view.safeAreaLayoutGuide).inset(TFSpacing.screenMargin)
         }
 
         addField(nameField, title: RevenueLabStrings.scenarioInputName, keyboardType: .default)
@@ -80,7 +80,8 @@ final class ScenarioEditorViewController: UIViewController {
 
     private func addField(_ textField: UITextField, title: String, keyboardType: UIKeyboardType) {
         let titleLabel = UILabel()
-        titleLabel.font = .preferredFont(forTextStyle: .subheadline)
+        titleLabel.font = TFTypography.callout(weight: .medium)
+        titleLabel.textColor = TFColor.textSecondary
         titleLabel.text = title
 
         textField.borderStyle = .roundedRect

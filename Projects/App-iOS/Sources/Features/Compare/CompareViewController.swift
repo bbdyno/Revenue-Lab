@@ -1,10 +1,3 @@
-//
-//  CompareViewController.swift
-//  RevenueLab
-//
-//  Created by bbdyno on 2/22/26.
-//
-
 import UIKit
 import SnapKit
 import RevenueLabCore
@@ -16,12 +9,34 @@ final class CompareViewController: UIViewController {
         let isBest: Bool
     }
 
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let scrollView = UIScrollView()
+    private let contentStack = UIStackView()
+
+    private lazy var heroCard = TFHeroGuidanceCard(
+        icon: "chart.bar.xaxis",
+        title: RevenueLabStrings.heroCompareTitle,
+        subtitle: RevenueLabStrings.heroCompareSubtitle,
+        ctaTitle: RevenueLabStrings.heroCompareCTA
+    )
+
+    private lazy var emptyStateView = TFEmptyStateView(
+        iconName: "chart.bar.xaxis",
+        title: RevenueLabStrings.emptyCompareTitle,
+        hints: [
+            .init(icon: "plus.circle", text: RevenueLabStrings.emptyCompareHint1),
+            .init(icon: "arrow.left.arrow.right", text: RevenueLabStrings.emptyCompareHint2)
+        ],
+        ctaTitle: RevenueLabStrings.heroScenariosCTA
+    )
+
+    private let compareCardsContainer = UIStackView()
     private var rows: [ComparableRow] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
         title = RevenueLabStrings.tabCompare
+        view.backgroundColor = TFColor.background
+        navigationController?.navigationBar.prefersLargeTitles = true
 
         configureUI()
         bindNotifications()
@@ -38,15 +53,35 @@ final class CompareViewController: UIViewController {
     }
 
     private func configureUI() {
-        view.backgroundColor = .systemBackground
-
-        tableView.dataSource = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "CompareCell")
-
-        view.addSubview(tableView)
-        tableView.snp.makeConstraints { make in
+        view.addSubview(scrollView)
+        scrollView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
+
+        contentStack.axis = .vertical
+        contentStack.spacing = TFSpacing.lg
+        scrollView.addSubview(contentStack)
+        contentStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(UIEdgeInsets(
+                top: TFSpacing.lg,
+                left: TFSpacing.screenMargin,
+                bottom: TFSpacing.xxl,
+                right: TFSpacing.screenMargin
+            ))
+            make.width.equalToSuperview().offset(-TFSpacing.screenMargin * 2)
+        }
+
+        // Hero
+        heroCard.onCTATapped = { [weak self] in self?.rebuildRows() }
+        contentStack.addArrangedSubview(heroCard)
+
+        // Empty state
+        contentStack.addArrangedSubview(emptyStateView)
+
+        // Compare cards
+        compareCardsContainer.axis = .vertical
+        compareCardsContainer.spacing = TFSpacing.md
+        contentStack.addArrangedSubview(compareCardsContainer)
     }
 
     private func bindNotifications() {
@@ -58,8 +93,7 @@ final class CompareViewController: UIViewController {
         )
     }
 
-    @objc
-    private func handleScenarioChange() {
+    @objc private func handleScenarioChange() {
         rebuildRows()
     }
 
@@ -76,7 +110,101 @@ final class CompareViewController: UIViewController {
             )
         }
 
-        tableView.reloadData()
+        updateUI()
+    }
+
+    private func updateUI() {
+        compareCardsContainer.arrangedSubviews.forEach { $0.removeFromSuperview() }
+
+        let hasRows = !rows.isEmpty
+        emptyStateView.isHidden = hasRows
+        compareCardsContainer.isHidden = !hasRows
+
+        // Section header
+        let headerLabel = UILabel()
+        headerLabel.text = RevenueLabStrings.compareSummaryTitle
+        headerLabel.font = TFTypography.caption(weight: .medium)
+        headerLabel.textColor = TFColor.textTertiary
+        compareCardsContainer.addArrangedSubview(headerLabel)
+
+        for row in rows {
+            let card = makeCompareCard(row)
+            compareCardsContainer.addArrangedSubview(card)
+        }
+    }
+
+    private func makeCompareCard(_ row: ComparableRow) -> UIView {
+        let card = TFCardView()
+
+        let nameLabel = UILabel()
+        nameLabel.text = row.title
+        nameLabel.font = TFTypography.body(weight: .semibold)
+        nameLabel.textColor = TFColor.textPrimary
+
+        let badgeView: UIView? = row.isBest ? {
+            let chip = TFChipView(title: RevenueLabStrings.compareBestBadge)
+            chip.isChipSelected = true
+            return chip
+        }() : nil
+
+        let headerRow = UIStackView(arrangedSubviews: [nameLabel, UIView()])
+        headerRow.axis = .horizontal
+        headerRow.alignment = .center
+        if let badge = badgeView {
+            headerRow.addArrangedSubview(badge)
+        }
+
+        // Metrics
+        let monthly = makeMetricLabel(
+            title: RevenueLabStrings.resultRevenueMonthly,
+            value: formatCurrency(row.metrics.monthlyRevenue)
+        )
+        let yearly = makeMetricLabel(
+            title: RevenueLabStrings.resultRevenueYearly,
+            value: formatCurrency(row.metrics.yearlyRevenue)
+        )
+        let cacLtv = makeMetricLabel(
+            title: RevenueLabStrings.metricCacLtv,
+            value: "\(formatCurrency(row.metrics.cac)) / \(formatCurrency(row.metrics.ltv))"
+        )
+
+        let metricsRow = UIStackView(arrangedSubviews: [monthly, yearly, cacLtv])
+        metricsRow.axis = .horizontal
+        metricsRow.distribution = .fillEqually
+        metricsRow.spacing = TFSpacing.sm
+
+        let stack = UIStackView(arrangedSubviews: [headerRow, metricsRow])
+        stack.axis = .vertical
+        stack.spacing = TFSpacing.md
+
+        card.contentView.addSubview(stack)
+        stack.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+
+        if row.isBest {
+            card.layer.borderColor = TFColor.accent.withAlphaComponent(0.3).cgColor
+            card.layer.borderWidth = 1.5
+        }
+
+        return card
+    }
+
+    private func makeMetricLabel(title: String, value: String) -> UIView {
+        let titleLabel = UILabel()
+        titleLabel.text = title
+        titleLabel.font = TFTypography.caption()
+        titleLabel.textColor = TFColor.textTertiary
+
+        let valueLabel = UILabel()
+        valueLabel.text = value
+        valueLabel.font = TFTypography.callout(weight: .semibold)
+        valueLabel.textColor = TFColor.textPrimary
+
+        let stack = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
+        stack.axis = .vertical
+        stack.spacing = 2
+        return stack
     }
 
     private func makeComparableScenarios() -> [(displayName: String, scenario: Scenario)] {
@@ -117,36 +245,7 @@ final class CompareViewController: UIViewController {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
         formatter.locale = Locale.current
-        return formatter.string(from: NSNumber(value: value)) ?? String(format: "%.2f", value)
-    }
-}
-
-extension CompareViewController: UITableViewDataSource {
-    func numberOfSections(in tableView: UITableView) -> Int {
-        1
-    }
-
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        rows.count
-    }
-
-    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        RevenueLabStrings.compareSummaryTitle
-    }
-
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "CompareCell", for: indexPath)
-        let row = rows[indexPath.row]
-
-        var content = UIListContentConfiguration.subtitleCell()
-        content.text = row.isBest ? "\(row.title) · \(RevenueLabStrings.compareBestBadge)" : row.title
-        content.secondaryText = [
-            "\(RevenueLabStrings.resultRevenueMonthly): \(formatCurrency(row.metrics.monthlyRevenue))",
-            "\(RevenueLabStrings.resultRevenueYearly): \(formatCurrency(row.metrics.yearlyRevenue))",
-            "\(RevenueLabStrings.metricCacLtv): \(formatCurrency(row.metrics.cac))/\(formatCurrency(row.metrics.ltv))"
-        ].joined(separator: "  |  ")
-
-        cell.contentConfiguration = content
-        return cell
+        formatter.maximumFractionDigits = 0
+        return formatter.string(from: NSNumber(value: value)) ?? String(format: "%.0f", value)
     }
 }

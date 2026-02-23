@@ -30,6 +30,7 @@
 "scenarioSave" = "Save";
 "scenarioCancel" = "Cancel";
 "scenarioInvalidInput" = "Please check your input values.";
+"scenarioEditorSubtitle" = "Enter scenario details below.";
 "scenarioSaveFailed" = "Failed to save scenario.";
 "reportsPeriod6" = "6M";
 "reportsPeriod12" = "12M";

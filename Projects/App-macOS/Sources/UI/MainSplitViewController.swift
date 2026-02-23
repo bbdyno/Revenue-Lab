@@ -25,6 +25,7 @@ final class MainSplitViewController: NSSplitViewController {
         let contentItem = NSSplitViewItem(viewController: contentViewController)
         sidebarItem.minimumThickness = 220
         sidebarItem.maximumThickness = 360
+        contentItem.minimumThickness = 400
 
         addSplitViewItem(sidebarItem)
         addSplitViewItem(contentItem)

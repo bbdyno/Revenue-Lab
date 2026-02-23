@@ -18,6 +18,7 @@ final class MainWindowController: NSWindowController {
         )
 
         window.title = RevenueLabMacStrings.appName
+        window.minSize = NSSize(width: 680, height: 420)
         window.center()
         window.isReleasedWhenClosed = false
         window.contentViewController = splitViewController

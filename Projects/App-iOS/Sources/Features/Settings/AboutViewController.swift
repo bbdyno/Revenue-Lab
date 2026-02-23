@@ -1,10 +1,3 @@
-//
-//  AboutViewController.swift
-//  RevenueLab
-//
-//  Created by bbdyno on 2/22/26.
-//
-
 import UIKit
 import SnapKit
 import RevenueLabCore
@@ -16,28 +9,36 @@ final class AboutViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = RevenueLabStrings.aboutTitle
+        view.backgroundColor = TFColor.background
 
         configureUI()
         bindBuildInfo()
     }
 
     private func configureUI() {
-        view.backgroundColor = .systemBackground
+        versionLabel.font = TFTypography.body()
+        versionLabel.textColor = TFColor.textPrimary
+        buildLabel.font = TFTypography.body()
+        buildLabel.textColor = TFColor.textSecondary
 
-        versionLabel.font = .preferredFont(forTextStyle: .body)
-        buildLabel.font = .preferredFont(forTextStyle: .body)
+        let card = TFCardView()
 
-        view.addSubview(versionLabel)
-        view.addSubview(buildLabel)
+        view.addSubview(card)
+        card.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide).offset(TFSpacing.xl)
+            make.leading.trailing.equalTo(view.safeAreaLayoutGuide).inset(TFSpacing.screenMargin)
+        }
+
+        card.contentView.addSubview(versionLabel)
+        card.contentView.addSubview(buildLabel)
 
         versionLabel.snp.makeConstraints { make in
-            make.top.equalTo(view.safeAreaLayoutGuide).offset(24)
-            make.leading.trailing.equalTo(view.safeAreaLayoutGuide).inset(20)
+            make.top.leading.trailing.equalToSuperview()
         }
 
         buildLabel.snp.makeConstraints { make in
-            make.top.equalTo(versionLabel.snp.bottom).offset(12)
-            make.leading.trailing.equalTo(versionLabel)
+            make.top.equalTo(versionLabel.snp.bottom).offset(TFSpacing.sm)
+            make.leading.trailing.bottom.equalToSuperview()
         }
     }
 

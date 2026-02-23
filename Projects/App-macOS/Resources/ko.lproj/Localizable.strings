@@ -30,6 +30,7 @@
 "scenarioSave" = "저장";
 "scenarioCancel" = "취소";
 "scenarioInvalidInput" = "입력값을 확인해 주세요.";
+"scenarioEditorSubtitle" = "시나리오 정보를 입력하세요.";
 "scenarioSaveFailed" = "시나리오 저장에 실패했습니다.";
 "reportsPeriod6" = "6개월";
 "reportsPeriod12" = "12개월";
